@@ -9,9 +9,7 @@ When finished, change it to `Done — outcome, branch, next step`.
 
 - [codex] Done — integrated patient and appointment routes on `codex/patients-appointments` after merging `claude/first-version`. All 8 tests passed with MongoDB and Redis, and the running API passed a smoke test. The README documents the seven implemented endpoints, and interview notes moved to `shivang-preparation` on `codex/practice-notes`. Next: Shivang reviews and merges before steps 4–6.
 
-## Not claimed yet
-
-- Steps 4–6: per-clinic API keys, audit log, no sensitive fields in logs, Redis cache for the daily appointment list, /health, integration tests, README with curl examples and a built-in demo key.
+- [codex] In progress — steps 4–6 on codex/auth-audit-cache. Files: src/app.js, src/config/{index,redis,clinicKeys}.js, src/middleware/{authenticate,errorHandler,validatePatient}.js, src/models/{patient,appointment,audit}.model.js, src/services/{patient,appointment,audit,appointmentCache}.service.js, src/controllers/{patient,appointment}.controller.js, src/routes/health.routes.js, tests/{app,patients,appointments,privacy}.test.js, tests/setup-env.js, Dockerfile, docker-compose.yml, .env.example, README.md, AGENTS.md and docs/TASKS.md.
 
 ## Rules for this repo
 
