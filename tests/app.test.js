@@ -1,7 +1,6 @@
+require('./setup-env');
 // Tests for the shared pieces from step 1: JSON parsing, 404s and the
 // central error handler. They need no database.
-process.env.MONGO_URI ||= 'mongodb://localhost:27017/practicerecords_test';
-process.env.REDIS_URL ||= 'redis://localhost:6379/1';
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -36,4 +35,20 @@ test('a body over 100kb returns 413', async () => {
 test('the X-Powered-By header is not sent', async () => {
   const res = await request(app).get('/nope');
   assert.equal(res.headers['x-powered-by'], undefined);
+});
+
+test('unexpected errors never log or expose request or driver values', async (t) => {
+  const express = require('express');
+  const { errorHandler } = require('../src/middleware/errorHandler');
+  const failingApp = express();
+  failingApp.use(express.json());
+  failingApp.post('/test', () => { throw new Error('Synthetic driver field value'); });
+  failingApp.use(errorHandler);
+
+  const log = t.mock.method(console, 'error', () => {});
+  await request(failingApp).post('/test?patient=Sample').send({ notes: 'Synthetic note' })
+    .expect(500, { error: { message: 'Internal server error' } });
+  assert.deepEqual(log.mock.calls.map(call => call.arguments), [
+    ['Unexpected request error', { method: 'POST', status: 500 }],
+  ]);
 });

@@ -11,12 +11,13 @@ function createApp() {
   const app = express();
 
   app.disable('x-powered-by');
+  app.use(['/patients', '/appointments'], authenticate);
   // A size limit stops someone from sending a huge body to use up memory.
   app.use(express.json({ limit: '100kb' }));
 
   app.use('/health', healthRoutes);
-  app.use('/patients', authenticate, patientRoutes);
-  app.use('/appointments', authenticate, appointmentRoutes);
+  app.use('/patients', patientRoutes);
+  app.use('/appointments', appointmentRoutes);
 
   // These two must come last: notFound catches unmatched routes,
   // errorHandler catches every error passed along or thrown above.

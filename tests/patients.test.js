@@ -1,3 +1,4 @@
+const [clinic] = require('./setup-env');
 const { before, after, test } = require('node:test');
 const assert = require('node:assert/strict');
 const mongoose = require('mongoose');
@@ -20,27 +21,27 @@ after(async () => {
 });
 
 test('creates, lists, reads, updates and archives a synthetic patient', async () => {
-  const created = await app.post('/patients').send(syntheticPatient).expect(201);
+  const created = await app.post('/patients').set('X-API-Key', clinic.key).send(syntheticPatient).expect(201);
   const { _id, archived } = created.body.patient;
   assert.equal(archived, false);
-  assert.equal((await app.get('/patients').expect(200)).body.count, 1);
+  assert.equal((await app.get('/patients').set('X-API-Key', clinic.key).expect(200)).body.count, 1);
 
-  const update = await app.patch('/patients/' + _id).send({ notes: 'Synthetic note' }).expect(200);
+  const update = await app.patch('/patients/' + _id).set('X-API-Key', clinic.key).send({ notes: 'Synthetic note' }).expect(200);
   assert.equal(update.body.patient.notes, 'Synthetic note');
-  await app.patch('/patients/' + _id).send({ archived: true }).expect(200);
+  await app.patch('/patients/' + _id).set('X-API-Key', clinic.key).send({ archived: true }).expect(200);
 
-  assert.equal((await app.get('/patients').expect(200)).body.count, 0);
-  assert.equal((await app.get('/patients/' + _id).expect(200)).body.patient.archived, true);
-  await app.delete('/patients/' + _id).expect(404);
+  assert.equal((await app.get('/patients').set('X-API-Key', clinic.key).expect(200)).body.count, 0);
+  assert.equal((await app.get('/patients/' + _id).set('X-API-Key', clinic.key).expect(200)).body.patient.archived, true);
+  await app.delete('/patients/' + _id).set('X-API-Key', clinic.key).expect(404);
 });
 
 test('rejects invalid input and reports unknown patients', async () => {
-  await app.post('/patients').send({ ...syntheticPatient, dob: '2025-02-30' }).expect(400);
-  await app.post('/patients').send({ ...syntheticPatient, phone: 'abc' }).expect(400);
-  await app.post('/patients').send({ ...syntheticPatient, archived: true }).expect(400);
-  await app.get('/patients/invalid').expect(400);
+  await app.post('/patients').set('X-API-Key', clinic.key).send({ ...syntheticPatient, dob: '2025-02-30' }).expect(400);
+  await app.post('/patients').set('X-API-Key', clinic.key).send({ ...syntheticPatient, phone: 'abc' }).expect(400);
+  await app.post('/patients').set('X-API-Key', clinic.key).send({ ...syntheticPatient, archived: true }).expect(400);
+  await app.get('/patients/invalid').set('X-API-Key', clinic.key).expect(400);
   const unknown = new mongoose.Types.ObjectId().toHexString();
-  await app.get('/patients/' + unknown).expect(404);
-  await app.patch('/patients/' + unknown).send({ archived: 'true' }).expect(400);
-  await app.patch('/patients/' + unknown).send({ name: 'Synthetic name' }).expect(404);
+  await app.get('/patients/' + unknown).set('X-API-Key', clinic.key).expect(404);
+  await app.patch('/patients/' + unknown).set('X-API-Key', clinic.key).send({ archived: 'true' }).expect(400);
+  await app.patch('/patients/' + unknown).set('X-API-Key', clinic.key).send({ name: 'Synthetic name' }).expect(404);
 });

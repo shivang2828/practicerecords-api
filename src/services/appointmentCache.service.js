@@ -2,6 +2,10 @@ const { randomUUID } = require('node:crypto');
 const { redisClient } = require('../config/redis');
 
 const CACHE_SECONDS = 30;
+let connectionId = randomUUID();
+
+// Discard this process's cached snapshots when Redis reconnects.
+redisClient.on('ready', () => { connectionId = randomUUID(); });
 
 function versionKey(clinicId, day) {
   return 'appointments:v1:' + clinicId + ':' + day;
@@ -25,8 +29,9 @@ async function tryRedis(operation) {
 
 async function getDailyKey(clinicId, day) {
   const key = versionKey(clinicId, day);
+  const namespace = connectionId;
   const version = await tryRedis(async client => (await client.get(key)) || 'initial');
-  return version ? key + ':data:' + version : null;
+  return version && namespace === connectionId ? key + ':data:' + version + ':' + namespace : null;
 }
 
 function readDaily(key) {

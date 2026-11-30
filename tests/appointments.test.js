@@ -1,3 +1,4 @@
+const [clinic] = require('./setup-env');
 const { before, after, test } = require('node:test');
 const assert = require('node:assert/strict');
 const mongoose = require('mongoose');
@@ -28,45 +29,45 @@ after(async () => {
   await mongoose.disconnect();
 });
 
-async function patientId(clinicId) {
-  const response = await app.post('/patients').send({ ...syntheticPatient, clinicId }).expect(201);
+async function patientId() {
+  const response = await app.post('/patients').set('X-API-Key', clinic.key).send(syntheticPatient).expect(201);
   return response.body.patient._id;
 }
 
 test('one concurrent booking wins and cancelling releases the slot', async () => {
-  const id = await patientId('synthetic-clinic');
+  const id = await patientId();
   const booking = { patientId: id, doctor: 'Dr. Sample', startsAt: '2030-05-20T10:00:00Z' };
   const results = await Promise.all([
-    app.post('/appointments').send(booking),
-    app.post('/appointments').send({ ...booking, doctor: ' dr.  sample ', startsAt: '2030-05-20T15:30:00+05:30' }),
+    app.post('/appointments').set('X-API-Key', clinic.key).send(booking),
+    app.post('/appointments').set('X-API-Key', clinic.key).send({ ...booking, doctor: ' dr.  sample ', startsAt: '2030-05-20T15:30:00+05:30' }),
   ]);
 
   assert.deepEqual(results.map(response => response.status).sort(), [201, 409]);
   const winner = results.find(response => response.status === 201).body.appointment;
-  assert.equal(winner.clinicId, 'synthetic-clinic');
-  const active = await app.get('/appointments').query({ patientId: id }).expect(200);
+  assert.equal(winner.clinicId, clinic.id);
+  const active = await app.get('/appointments').set('X-API-Key', clinic.key).query({ patientId: id }).expect(200);
   assert.equal(active.body.count, 1);
 
   const path = '/appointments/' + winner._id + '/cancel';
-  assert.equal((await app.post(path).expect(200)).body.appointment.status, 'cancelled');
-  await app.post(path).expect(200);
-  await app.post('/appointments').send(booking).expect(201);
-  const day = await app.get('/appointments').query({ date: '2030-05-20' }).expect(200);
+  assert.equal((await app.post(path).set('X-API-Key', clinic.key).expect(200)).body.appointment.status, 'cancelled');
+  await app.post(path).set('X-API-Key', clinic.key).expect(200);
+  await app.post('/appointments').set('X-API-Key', clinic.key).send(booking).expect(201);
+  const day = await app.get('/appointments').set('X-API-Key', clinic.key).query({ date: '2030-05-20' }).expect(200);
   assert.equal(day.body.count, 2);
-  const previous = await app.get('/appointments').query({ date: '2030-05-19' }).expect(200);
+  const previous = await app.get('/appointments').set('X-API-Key', clinic.key).query({ date: '2030-05-19' }).expect(200);
   assert.equal(previous.body.count, 0);
 });
 
 test('rejects unknown or archived patients and invalid appointment input', async () => {
-  const id = await patientId('synthetic-clinic');
-  await app.patch('/patients/' + id).send({ archived: true }).expect(200);
+  const id = await patientId();
+  await app.patch('/patients/' + id).set('X-API-Key', clinic.key).send({ archived: true }).expect(200);
   const booking = { patientId: id, doctor: 'Dr. Another Sample', startsAt: '2030-05-20T00:00:00Z' };
-  await app.post('/appointments').send(booking).expect(409);
+  await app.post('/appointments').set('X-API-Key', clinic.key).send(booking).expect(409);
   const unknown = new mongoose.Types.ObjectId().toHexString();
-  await app.post('/appointments').send({ ...booking, patientId: unknown }).expect(404);
-  await app.post('/appointments').send({ ...booking, startsAt: '2030-02-30T00:00:00Z' }).expect(400);
-  await app.post('/appointments').send({ ...booking, status: 'cancelled' }).expect(400);
-  await app.get('/appointments').expect(400);
-  await app.get('/appointments').query({ date: '2030-05-20', patientId: id }).expect(400);
-  await app.post('/appointments/' + unknown + '/cancel').expect(404);
+  await app.post('/appointments').set('X-API-Key', clinic.key).send({ ...booking, patientId: unknown }).expect(404);
+  await app.post('/appointments').set('X-API-Key', clinic.key).send({ ...booking, startsAt: '2030-02-30T00:00:00Z' }).expect(400);
+  await app.post('/appointments').set('X-API-Key', clinic.key).send({ ...booking, status: 'cancelled' }).expect(400);
+  await app.get('/appointments').set('X-API-Key', clinic.key).expect(400);
+  await app.get('/appointments').set('X-API-Key', clinic.key).query({ date: '2030-05-20', patientId: id }).expect(400);
+  await app.post('/appointments/' + unknown + '/cancel').set('X-API-Key', clinic.key).expect(404);
 });
