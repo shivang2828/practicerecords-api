@@ -7,7 +7,7 @@ When finished, change it to `Done — outcome, branch, next step`.
 
 - [claude] In progress — step 1, project setup only: package.json, .gitignore, .env.example, src/config, central error handler, app.js, server.js, Dockerfile, docker-compose.yml (Mongo and Redis), AGENTS.md, CLAUDE.md and a README that only describes what is built. Branch `claude/first-version`.
 
-- [codex] In progress — steps 2 and 3, patients and appointments, on `codex/patients-appointments`. Files: `src/models/{patient,appointment}.model.js`, `src/routes/{patient,appointment}.routes.js`, `src/controllers/{patient,appointment}.controller.js`, `src/services/{patient,appointment}.service.js`, `src/middleware/{validatePatient,validateAppointment}.js`, `tests/{patients,appointments}.test.js`, and `docs/TASKS.md`. After Claude finishes step 1, integrate routes in `src/app.js`, record decisions in `AGENTS.md`, and document verified endpoints in `README.md`. Waiting for the setup before implementation.
+- [codex] In progress — steps 2 and 3, patients and appointments, on `codex/patients-appointments`. Files: `src/models/{patient,appointment}.model.js`, `src/routes/{patient,appointment}.routes.js`, `src/controllers/{patient,appointment}.controller.js`, `src/services/{patient,appointment}.service.js`, `src/middleware/{validatePatient,validateAppointment}.js`, `tests/{patients,appointments}.test.js`, `docs/INTERVIEW.md`, and `docs/TASKS.md`. After Claude finishes step 1, integrate routes in `src/app.js`, record decisions in `AGENTS.md`, and document verified endpoints in `README.md`. Implementing the claimed modules while setup is pending.
 
 ## Not claimed yet
 
