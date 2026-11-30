@@ -1,6 +1,8 @@
 const express = require('express');
 const patientRoutes = require('./routes/patient.routes');
 const appointmentRoutes = require('./routes/appointment.routes');
+const authenticate = require('./middleware/authenticate');
+const healthRoutes = require('./routes/health.routes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 // Builds the Express app without starting it, so tests can use it with
@@ -12,8 +14,9 @@ function createApp() {
   // A size limit stops someone from sending a huge body to use up memory.
   app.use(express.json({ limit: '100kb' }));
 
-  app.use('/patients', patientRoutes);
-  app.use('/appointments', appointmentRoutes);
+  app.use('/health', healthRoutes);
+  app.use('/patients', authenticate, patientRoutes);
+  app.use('/appointments', authenticate, appointmentRoutes);
 
   // These two must come last: notFound catches unmatched routes,
   // errorHandler catches every error passed along or thrown above.

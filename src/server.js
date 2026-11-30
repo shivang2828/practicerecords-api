@@ -14,7 +14,7 @@ async function start() {
   // background, and awaiting it would stop the API from ever starting.
   connectRedis()
     .then(() => console.log('Connected to Redis'))
-    .catch((err) => console.error('Could not connect to Redis:', err.message));
+    .catch(() => console.error('Could not connect to Redis'));
 
   const app = createApp();
   const server = app.listen(config.port, () => {
@@ -37,7 +37,7 @@ async function start() {
   process.on('SIGINT', () => shutdown('SIGINT'));
 }
 
-start().catch((err) => {
-  console.error('Failed to start:', err.message);
+start().catch(() => {
+  console.error('Failed to start API');
   process.exit(1);
 });

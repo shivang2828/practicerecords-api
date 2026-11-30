@@ -38,7 +38,7 @@ function readFields(value, allowed) {
 
 function validatePatient(req, _res, next) {
   const update = req.method === 'PATCH';
-  const fields = ['name', 'dob', 'phone', 'notes', 'clinicId'];
+  const fields = ['name', 'dob', 'phone', 'notes'];
   const body = readFields(req.body, update ? [...fields, 'archived'] : fields);
   if (update && !Object.keys(body).length) throw new AppError(400, 'Supply at least one field');
 
@@ -55,7 +55,6 @@ function validatePatient(req, _res, next) {
     }
   }
   if (Object.hasOwn(body, 'notes')) patient.notes = readText(body.notes, 'notes', 2000, true);
-  if (Object.hasOwn(body, 'clinicId')) patient.clinicId = readText(body.clinicId, 'clinicId', 64);
   if (Object.hasOwn(body, 'archived')) {
     if (typeof body.archived !== 'boolean') throw new AppError(400, 'archived must be a boolean');
     patient.archived = body.archived;

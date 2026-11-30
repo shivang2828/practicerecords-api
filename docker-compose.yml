@@ -10,12 +10,10 @@ services:
       # DNS resolves them to the right containers.
       MONGO_URI: mongodb://mongo:27017/practicerecords
       REDIS_URL: redis://redis:6379
+      CLINIC_API_KEYS: ${CLINIC_API_KEYS:-}
     depends_on:
-      # Wait until the databases pass their health checks, not just until
-      # their containers have started.
+      # Mongo must be ready before startup. Redis is optional.
       mongo:
-        condition: service_healthy
-      redis:
         condition: service_healthy
     restart: unless-stopped
 

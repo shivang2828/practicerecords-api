@@ -41,13 +41,9 @@ function errorHandler(err, req, res, _next) {
     return res.status(400).json({ error: { message: `Invalid value for ${err.path}` } });
   }
 
-  // Anything else is a bug or an outage. Log the method, path and stack only:
-  // never the request body or query, which can contain patient details.
-  console.error(`${req.method} ${req.path} failed:`, err.stack || err.message);
-  // Reads NODE_ENV directly instead of importing src/config, so any file can
-  // use AppError without needing database settings to be loaded first.
-  const message = process.env.NODE_ENV === 'production' ? 'Internal server error' : err.message;
-  return res.status(500).json({ error: { message } });
+  // Driver errors and stacks may embed record values, even during development.
+  console.error('Unexpected request error', { method: req.method, status: 500 });
+  return res.status(500).json({ error: { message: 'Internal server error' } });
 }
 
 module.exports = { AppError, notFound, errorHandler };

@@ -1,5 +1,12 @@
 require('dotenv').config({ quiet: true });
 
+const { demoKeyDigest, readClinicKeys } = require('./clinicKeys');
+
+const clinicKeys = readClinicKeys(process.env.CLINIC_API_KEYS || 'demo:' + demoKeyDigest);
+if (clinicKeys.has(demoKeyDigest)) {
+  console.warn('Public demo API key is enabled. Use synthetic data only.');
+}
+
 function required(name) {
   const value = process.env[name];
   if (!value) {
@@ -10,6 +17,7 @@ function required(name) {
 }
 
 const config = {
+  clinicKeys,
   env: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 3000,
   mongoUri: required('MONGO_URI'),

@@ -6,11 +6,12 @@ const patientSchema = new mongoose.Schema(
     dob: { type: Date, required: true },
     phone: { type: String, required: true, trim: true },
     notes: { type: String, trim: true, default: '' },
-    // Step 4 will assign clinic ownership from the API key.
-    clinicId: { type: String, trim: true },
+    clinicId: { type: String, required: true, trim: true },
     archived: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
+
+patientSchema.index({ clinicId: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Patient', patientSchema);

@@ -1,23 +1,23 @@
 const Patient = require('../models/patient.model');
 const { AppError } = require('../middleware/errorHandler');
 
-async function createPatient(fields) {
-  return Patient.create(fields);
+function createPatient(clinicId, fields) {
+  return Patient.create({ ...fields, clinicId });
 }
 
-async function listPatients() {
+function listPatients(clinicId) {
   // Archived records stay addressable by ID for appointment history.
-  return Patient.find({ archived: { $ne: true } }).sort({ createdAt: -1, _id: -1 });
+  return Patient.find({ clinicId, archived: { $ne: true } }).sort({ createdAt: -1, _id: -1 });
 }
 
-async function getPatient(id) {
-  const patient = await Patient.findById(id);
+async function getPatient(clinicId, id) {
+  const patient = await Patient.findOne({ clinicId, _id: id });
   if (!patient) throw new AppError(404, 'Patient not found');
   return patient;
 }
 
-async function updatePatient(id, fields) {
-  const patient = await Patient.findByIdAndUpdate(id, { $set: fields }, {
+async function updatePatient(clinicId, id, fields) {
+  const patient = await Patient.findOneAndUpdate({ clinicId, _id: id }, { $set: fields }, {
     returnDocument: 'after',
     runValidators: true,
   });
