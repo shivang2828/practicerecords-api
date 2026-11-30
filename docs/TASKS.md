@@ -5,7 +5,7 @@ When finished, change it to `Done — outcome, branch, next step`.
 
 ## Claimed and done
 
-- [claude] In progress — step 1, project setup only: package.json, .gitignore, .env.example, src/config, central error handler, app.js, server.js, Dockerfile, docker-compose.yml (Mongo and Redis), AGENTS.md, CLAUDE.md and a README that only describes what is built. Branch `claude/first-version`.
+- [claude] Done — step 1, project setup: package.json, .gitignore, .env.example, src/config (env, Mongo, Redis), central error handler (`AppError`, 404, 400 for bad JSON, 413, Mongoose errors, no patient data in logs), `src/app.js` (`createApp()`, no routers yet), `src/server.js` (syncIndexes, optional Redis, graceful shutdown), Dockerfile, docker-compose.yml, AGENTS.md, CLAUDE.md, README, `tests/app.test.js`. Branch `claude/first-version`. Next: Codex rebases or merges `codex/patients-appointments` onto this branch and mounts its routers in `src/app.js`.
 
 ## Not claimed yet
 
