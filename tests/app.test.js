@@ -49,6 +49,6 @@ test('unexpected errors never log or expose request or driver values', async (t)
   await request(failingApp).post('/test?patient=Sample').send({ notes: 'Synthetic note' })
     .expect(500, { error: { message: 'Internal server error' } });
   assert.deepEqual(log.mock.calls.map(call => call.arguments), [
-    ['Unexpected request error', { method: 'POST', status: 500 }],
+    ['Unexpected request error', { method: 'POST', path: '/test', status: 500 }],
   ]);
 });

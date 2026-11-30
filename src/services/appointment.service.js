@@ -24,13 +24,13 @@ async function bookAppointment(clinicId, fields) {
 async function listAppointments(clinicId, filter) {
   if (filter.patientId) await getPatient(clinicId, filter.patientId);
 
+  // Only the daily list is cached. The validator allows date or patientId, never both.
   const day = filter.startsAt?.$gte.toISOString().slice(0, 10);
-  const key = day && await cache.getDailyKey(clinicId, day);
-  const cached = key && await cache.readDaily(key);
+  const cached = day && await cache.readDaily(clinicId, day);
   if (cached) return { records: cached, cacheHit: true };
 
   const records = await Appointment.find({ ...filter, clinicId }).sort({ startsAt: 1, _id: 1 }).lean();
-  if (key) await cache.storeDaily(key, records);
+  if (day) await cache.storeDaily(clinicId, day, records);
   return { records, cacheHit: false };
 }
 

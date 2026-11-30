@@ -11,6 +11,8 @@ services:
       MONGO_URI: mongodb://mongo:27017/practicerecords
       REDIS_URL: redis://redis:6379
       CLINIC_API_KEYS: ${CLINIC_API_KEYS:-}
+      # Production refuses the public demo key unless this is "true".
+      ALLOW_DEMO_KEY: ${ALLOW_DEMO_KEY:-true}
     depends_on:
       # Mongo must be ready before startup. Redis is optional.
       mongo:

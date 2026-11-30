@@ -11,7 +11,7 @@ When finished, change it to `Done — outcome, branch, next step`.
 
 - [codex] Done — steps 4–6 on `codex/auth-audit-cache`. Added clinic-key isolation, metadata-only audits, booking and cancellation cache invalidation, public health, and synthetic examples for all eight endpoints. All 14 tests passed with MongoDB and Redis. Compose smoke passed with the demo key, Redis stopped and MongoDB stopped. Next: Shivang reviews and merges the API branch and the hub notes on `codex/practice-steps-4-6`.
 
-- [claude] In progress — review fixes on top of `codex/auth-audit-cache`: refuse the public demo key in production, simplify the daily appointment cache, log the path on 500s. Branch `claude/busy-albattani-nrq6lc`, files: src/config/index.js, src/services/appointmentCache.service.js, src/services/appointment.service.js, src/middleware/errorHandler.js, tests/, README.md, AGENTS.md, .env.example, docker-compose.yml.
+- [claude] Done — review fixes for steps 4–6 on `claude/busy-albattani-nrq6lc` (built on top of `codex/auth-audit-cache`). Production now refuses the public demo key unless `ALLOW_DEMO_KEY=true` (Compose opts in); the daily cache is one Redis key per clinic and day, deleted on booking and cancellation, with a 30-second expiry; 500 logs include `req.path`. New `tests/config.test.js`. The 7 tests that need no database pass and the new cache module passed checks against real Redis; the MongoDB tests were not run in this environment (MongoDB download blocked). Next: Shivang runs `npm test` with MongoDB and Redis up, then merges `codex/auth-audit-cache` and this branch.
 
 ## Rules for this repo
 

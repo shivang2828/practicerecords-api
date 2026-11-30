@@ -76,15 +76,19 @@ tests/             node:test + Supertest
 
 - **Store only key digests.** Without custom configuration, the app accepts a
   public demo credential and logs a warning. A configured map replaces the default.
+- **Production refuses the demo key unless `ALLOW_DEMO_KEY=true`.** A deployment
+  that forgets `CLINIC_API_KEYS` fails at startup instead of accepting a public key.
+  Compose opts in because it is the local demo.
 - **Audit successful API operations using metadata.** List events have no single
   resource ID. Audit inserts are awaited before the response. A write and its
   audit insert are separate MongoDB operations with the standalone demo server.
-- **Daily lists use short-lived Redis snapshots.** Booking and cancellation
-  rotate a shared clinic-and-day version to prevent old reads from repopulating
-  the current cache. Reconnects discard this process's snapshots. Other instances
-  that keep a working Redis connection can retain a snapshot for up to 30 seconds
-  if the writing instance cannot reach Redis to rotate the version.
+- **Daily lists are cached in Redis for 30 seconds, one key per clinic and day.**
+  Booking and cancellation delete that key. A read that started before the delete
+  can put an old list back, and a delete that fails leaves one; the 30-second
+  expiry caps both. Chosen over versioned keys because it is simpler to explain.
+  Redis calls that take over 500 ms count as a miss and MongoDB answers.
 - **Health checks Mongo with a bounded ping.** Redis connection readiness
   determines whether an otherwise healthy API is degraded.
 - **Unexpected error logs omit driver messages and stacks.** They may contain
-  record values even when the request itself appears harmless.
+  record values even when the request itself appears harmless. They keep the
+  method and `req.path` (never the query string) so a 500 can be traced.

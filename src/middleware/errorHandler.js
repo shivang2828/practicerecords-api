@@ -42,7 +42,8 @@ function errorHandler(err, req, res, _next) {
   }
 
   // Driver errors and stacks may embed record values, even during development.
-  console.error('Unexpected request error', { method: req.method, status: 500 });
+  // req.path holds at most a record id; the query string is never logged.
+  console.error('Unexpected request error', { method: req.method, path: req.path, status: 500 });
   return res.status(500).json({ error: { message: 'Internal server error' } });
 }
 

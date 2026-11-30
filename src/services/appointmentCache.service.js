@@ -1,25 +1,23 @@
-const { randomUUID } = require('node:crypto');
 const { redisClient } = require('../config/redis');
 
 const CACHE_SECONDS = 30;
-let connectionId = randomUUID();
+const TIMEOUT_MS = 500;
 
-// Discard this process's cached snapshots when Redis reconnects.
-redisClient.on('ready', () => { connectionId = randomUUID(); });
-
-function versionKey(clinicId, day) {
-  return 'appointments:v1:' + clinicId + ':' + day;
+// One key per clinic and day, so clinics never share cached lists.
+function dailyKey(clinicId, day) {
+  return 'appointments:' + clinicId + ':' + day;
 }
 
+// Redis is only a cache: if it is down, slow or failing, return null and let
+// the caller use MongoDB instead.
 async function tryRedis(operation) {
   if (!redisClient.isReady) return null;
   let timer;
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(null), TIMEOUT_MS);
+  });
   try {
-    // An unresponsive cache should not delay the MongoDB fallback indefinitely.
-    return await Promise.race([
-      operation(redisClient),
-      new Promise(resolve => { timer = setTimeout(() => resolve(null), 500); }),
-    ]);
+    return await Promise.race([operation(redisClient), timeout]);
   } catch {
     return null;
   } finally {
@@ -27,25 +25,22 @@ async function tryRedis(operation) {
   }
 }
 
-async function getDailyKey(clinicId, day) {
-  const key = versionKey(clinicId, day);
-  const namespace = connectionId;
-  const version = await tryRedis(async client => (await client.get(key)) || 'initial');
-  return version && namespace === connectionId ? key + ':data:' + version + ':' + namespace : null;
+async function readDaily(clinicId, day) {
+  const json = await tryRedis((client) => client.get(dailyKey(clinicId, day)));
+  return json ? JSON.parse(json) : null;
 }
 
-function readDaily(key) {
-  return tryRedis(async client => JSON.parse(await client.get(key)));
+function storeDaily(clinicId, day, records) {
+  return tryRedis((client) =>
+    client.set(dailyKey(clinicId, day), JSON.stringify(records), { EX: CACHE_SECONDS })
+  );
 }
 
-function storeDaily(key, records) {
-  return tryRedis(client => client.set(key, JSON.stringify(records), { EX: CACHE_SECONDS }));
-}
-
+// Booking or cancelling changes that day's list, so delete the cached copy.
+// The 30-second expiry caps how long a stale copy can survive if this fails.
 function invalidateDaily(clinicId, startsAt) {
   const day = startsAt.toISOString().slice(0, 10);
-  // Readers already fetching the old snapshot can only refill its old key.
-  return tryRedis(client => client.set(versionKey(clinicId, day), randomUUID(), { EX: CACHE_SECONDS * 2 }));
+  return tryRedis((client) => client.del(dailyKey(clinicId, day)));
 }
 
-module.exports = { getDailyKey, readDaily, storeDaily, invalidateDaily };
+module.exports = { readDaily, storeDaily, invalidateDaily };

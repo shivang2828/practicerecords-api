@@ -39,6 +39,7 @@ This starts the API on `http://localhost:3000`, plus MongoDB and Redis. Data is
 kept in the `mongo-data` volume. `docker compose down -v` deletes it.
 
 Compose enables the public synthetic-data key `practicerecords-demo-key` by default and the API logs a warning.
+Outside Compose, with `NODE_ENV=production`, the API refuses to start without `CLINIC_API_KEYS` unless `ALLOW_DEMO_KEY=true`.
 To replace it, set `CLINIC_API_KEYS` in the shell or `.env` to comma-separated `clinicId:sha256` pairs.
 Generate a random client key with `openssl rand -hex 32` and hash the exact key string without a trailing newline.
 Keep the client key private and send it only in the request header.
