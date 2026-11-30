@@ -11,6 +11,8 @@ When finished, change it to `Done — outcome, branch, next step`.
 
 - [codex] Done — steps 4–6 on `codex/auth-audit-cache`. Added clinic-key isolation, metadata-only audits, booking and cancellation cache invalidation, public health, and synthetic examples for all eight endpoints. All 14 tests passed with MongoDB and Redis. Compose smoke passed with the demo key, Redis stopped and MongoDB stopped. Next: Shivang reviews and merges the API branch and the hub notes on `codex/practice-steps-4-6`.
 
+- [claude] In progress — review fixes on top of `codex/auth-audit-cache`: refuse the public demo key in production, simplify the daily appointment cache, log the path on 500s. Branch `claude/busy-albattani-nrq6lc`, files: src/config/index.js, src/services/appointmentCache.service.js, src/services/appointment.service.js, src/middleware/errorHandler.js, tests/, README.md, AGENTS.md, .env.example, docker-compose.yml.
+
 ## Rules for this repo
 
 - Only fake, synthetic data, in code, tests, README examples and seed data. Never real patient data.
