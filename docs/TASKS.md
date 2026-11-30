@@ -13,7 +13,7 @@ When finished, change it to `Done — outcome, branch, next step`.
 
 - [claude] Done — review fixes for steps 4–6 on `claude/busy-albattani-nrq6lc` (built on top of `codex/auth-audit-cache`). Production now refuses the public demo key unless `ALLOW_DEMO_KEY=true` (Compose opts in); the daily cache is one Redis key per clinic and day, deleted on booking and cancellation, with a 30-second expiry; 500 logs include `req.path`. New `tests/config.test.js`. The 7 tests that need no database pass and the new cache module passed checks against real Redis; the MongoDB tests were not run in this environment (MongoDB download blocked). Merged into `main` on 30 Nov 2026. Next: run `npm test` with MongoDB and Redis up; the database tests have not been run on `main` yet.
 
-- [claude] In progress — doc fixes: current Structure section in AGENTS.md and an up-to-date comment in src/config/redis.js. Branch `claude/busy-albattani-nrq6lc`, files: AGENTS.md, src/config/redis.js, docs/TASKS.md.
+- [claude] Done — doc fixes: the AGENTS.md Structure section lists every current file, and the src/config/redis.js comment no longer says Redis "will" be a cache in "step 5". No code behavior changed; the 7 tests that need no database pass. Branch `claude/busy-albattani-nrq6lc`, merged into `main` on 30 Nov 2026. Next: run `npm test` with MongoDB and Redis up.
 
 ## Rules for this repo
 

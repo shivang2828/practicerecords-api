@@ -37,15 +37,22 @@ npm test                               # node:test; database tests need Mongo an
 ## Structure
 
 ```
-src/config/        index.js (env), db.js (Mongo), redis.js (Redis client)
-src/middleware/    errorHandler.js (AppError, notFound, errorHandler)
-src/models/        patient and appointment schemas and indexes
-src/routes/        patient and appointment routers
-src/controllers/   patient and appointment HTTP responses
-src/services/      patient records, booking, listing and cancellation
+src/config/        index.js (env, clinic keys, demo-key rule), clinicKeys.js
+                   (parses CLINIC_API_KEYS), db.js (Mongo), redis.js (Redis client)
+src/middleware/    authenticate.js (X-API-Key to clinicId), errorHandler.js
+                   (AppError, notFound, errorHandler), validatePatient.js,
+                   validateAppointment.js
+src/models/        patient, appointment and audit schemas and indexes
+src/routes/        patient, appointment and health routers
+src/controllers/   patient and appointment HTTP responses; they write audit events
+src/services/      patient.service.js, appointment.service.js (booking, listing,
+                   cancelling), appointmentCache.service.js (Redis daily list),
+                   audit.service.js
 src/app.js         builds the Express app; mount feature routers before notFound
 src/server.js      connects, syncs indexes, listens, shuts down on SIGTERM
-tests/             node:test + Supertest
+tests/             node:test + Supertest: app, config, patients, appointments,
+                   privacy (clinic isolation, audits, cache); setup-env.js sets
+                   test keys
 ```
 
 ## Decisions

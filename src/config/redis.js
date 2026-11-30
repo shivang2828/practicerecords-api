@@ -1,8 +1,8 @@
 const { createClient } = require('redis');
 const config = require('./index');
 
-// One shared client for the whole app. Redis will only be a cache here
-// (step 5), so the API must keep working from MongoDB when it is down.
+// One shared client for the whole app. Redis is only a cache for the daily
+// appointment list, so the API keeps working from MongoDB when it is down.
 const redisClient = createClient({ url: config.redisUrl, disableOfflineQueue: true, socket: { connectTimeout: 1000 } });
 
 // Without an 'error' listener, a Redis error would crash the Node process.
