@@ -60,16 +60,31 @@ tests/             node:test + Supertest
   `src/config`, so `AppError` can be used without database settings loaded.
 - **The 404 message uses `req.path`, not `req.originalUrl`,** so query strings
   (which could hold patient details) are never echoed or logged.
-- **Redis will be optional at runtime.** `server.js` does not await the Redis
+- **Redis is optional at runtime.** `server.js` does not await the Redis
   connection, so the API starts even when Redis is down.
 - **`server.js` runs `syncIndexes()` at startup,** so indexes such as the one
   that prevents double-booking exist before the first request.
 
 - **Archive keeps patient history.** The patient list omits archived records,
   direct lookup retains them, and booking returns 409 for archived patients.
-- **Appointments inherit the patient's optional clinic ID.** Step 4 can
-  assign clinic ownership through the API key.
+- **Clinic ownership comes from the authenticated key.** Scope every patient
+  and appointment lookup by that clinic and return the same 404 for absent or foreign records.
 - **MongoDB enforces booked-slot uniqueness.** Doctor names are normalized for
-  whitespace and compared case-insensitively. A partial index keeps cancelled
+  whitespace and compared case-insensitively. The clinic-scoped partial index keeps cancelled
   appointments in history while releasing their slots.
 - **Date filters use UTC.** The list includes booked and cancelled records.
+
+- **Store only key digests.** Without custom configuration, the app accepts a
+  public demo credential and logs a warning. A configured map replaces the default.
+- **Audit successful API operations using metadata.** List events have no single
+  resource ID. Audit inserts are awaited before the response. A write and its
+  audit insert are separate MongoDB operations with the standalone demo server.
+- **Daily lists use short-lived Redis snapshots.** Booking and cancellation
+  rotate a shared clinic-and-day version to prevent old reads from repopulating
+  the current cache. Reconnects discard this process's snapshots. Other instances
+  that keep a working Redis connection can retain a snapshot for up to 30 seconds
+  if the writing instance cannot reach Redis to rotate the version.
+- **Health checks Mongo with a bounded ping.** Redis connection readiness
+  determines whether an otherwise healthy API is degraded.
+- **Unexpected error logs omit driver messages and stacks.** They may contain
+  record values even when the request itself appears harmless.
