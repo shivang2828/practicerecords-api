@@ -39,6 +39,10 @@ npm test                               # node:test; database tests need Mongo an
 ```
 src/config/        index.js (env), db.js (Mongo), redis.js (Redis client)
 src/middleware/    errorHandler.js (AppError, notFound, errorHandler)
+src/models/        patient and appointment schemas and indexes
+src/routes/        patient and appointment routers
+src/controllers/   patient and appointment HTTP responses
+src/services/      patient records, booking, listing and cancellation
 src/app.js         builds the Express app; mount feature routers before notFound
 src/server.js      connects, syncs indexes, listens, shuts down on SIGTERM
 tests/             node:test + Supertest
@@ -60,3 +64,12 @@ tests/             node:test + Supertest
   connection, so the API starts even when Redis is down.
 - **`server.js` runs `syncIndexes()` at startup,** so indexes such as the one
   that prevents double-booking exist before the first request.
+
+- **Archive keeps patient history.** The patient list omits archived records,
+  direct lookup retains them, and booking returns 409 for archived patients.
+- **Appointments inherit the patient's optional clinic ID.** Step 4 can
+  assign clinic ownership through the API key.
+- **MongoDB enforces booked-slot uniqueness.** Doctor names are normalized for
+  whitespace and compared case-insensitively. A partial index keeps cancelled
+  appointments in history while releasing their slots.
+- **Date filters use UTC.** The list includes booked and cancelled records.
