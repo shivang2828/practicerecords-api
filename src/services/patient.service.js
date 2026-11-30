@@ -6,6 +6,7 @@ async function createPatient(fields) {
 }
 
 async function listPatients() {
+  // Archived records stay addressable by ID for appointment history.
   return Patient.find({ archived: { $ne: true } }).sort({ createdAt: -1, _id: -1 });
 }
 
